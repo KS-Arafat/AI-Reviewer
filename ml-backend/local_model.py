@@ -14,14 +14,12 @@ import nltk
 from nltk.stem import WordNetLemmatizer
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
-from nltk.stem import WordNetLemmatizer
 
-nltk_path = os.getcwd() + "\\nltk_data\\"
-nltk.download("wordnet", download_dir=nltk_path)
-nltk.download("stopwords", download_dir=nltk_path)
-nltk.download("punkt_tab", download_dir=nltk_path)
-
-model_path = "./sentiment_model.h5"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+nltk_path = os.path.join(BASE_DIR, "nltk_data")
+if os.path.isdir(nltk_path):
+    nltk.data.path.append(nltk_path)
+model_path = os.path.join(BASE_DIR, "sentiment_model.h5")
 
 
 def model_loader():
@@ -37,11 +35,7 @@ def model_loader():
 
 
 def model_predict(model, data: list):
-
     try:
-        nltk_path = os.getcwd() + "\\nltk_data\\"
-        nltk.data.path.append(nltk_path)
-
         def contract(text):
             if isinstance(text, str):
                 return contractions.fix(text)
@@ -87,4 +81,4 @@ def model_predict(model, data: list):
         count_0 = np.count_nonzero(y_pred == 0)
         return {"pos": count_1, "neg": count_0}
     except Exception as e:
-        print(e)
+        raise RuntimeError("Unable to process sentiment data") from e
