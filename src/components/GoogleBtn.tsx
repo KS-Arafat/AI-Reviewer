@@ -6,7 +6,6 @@ import { signIn } from "next-auth/react";
 const GoolgeAuth = async () => {
   try {
     await signIn("google", {
-      redirect: false,
       callbackUrl: "/admin",
     });
   } catch (error) {

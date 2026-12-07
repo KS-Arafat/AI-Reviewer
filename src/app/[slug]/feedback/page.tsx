@@ -5,28 +5,45 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import type { CommentType, productType } from "@/lib/types";
+import { db } from "@/lib/db";
+import { Feedbacks, Product } from "@/drizzle/schema";
+import { eq } from "drizzle-orm";
 
-const Feedbacks = async ({ params }: { params: { slug: string } }) => {
+const FeedbackPage = async ({ params }: { params: { slug: string } }) => {
   let itemID = 0;
   let itemData: productType;
   let prevComments: CommentType[];
   try {
     itemID = Number.parseInt(params.slug);
-    const res1 = await fetch("http://localhost:3000/api/feedbacks", {
-      headers: {
-        itemID: itemID.toString(),
-      },
-      cache: "no-store",
-    });
-    const res2 = await fetch("http://localhost:3000/api/commentprovider", {
-      headers: {
-        itemID: itemID.toString(),
-      },
-      cache: "no-store",
-    });
+    if (!Number.isInteger(itemID) || itemID <= 0) redirect("/");
 
-    itemData = await res1.json();
-    prevComments = await res2.json();
+    const rows = await db
+      .select()
+      .from(Product)
+      .where(eq(Product.ProductID, itemID));
+    if (rows.length === 0) redirect("/");
+
+    const row = rows[0];
+    itemData = {
+      id: Number(row.ProductID),
+      name: row.ProductName,
+      feedbacks: 0,
+      date: row.Date ?? "",
+      price: Number(row.Price),
+      description: row.ProductDesc,
+      image: `/products/product_0${row.ProductID ? (row.ProductID % 5) + 1 : 1}.webp`,
+    };
+    prevComments = (
+      await db
+        .select()
+        .from(Feedbacks)
+        .where(eq(Feedbacks.ProductID, itemID))
+    ).map((comment) => ({
+      id: comment.id,
+      name: comment.name,
+      feedback: comment.feedback,
+      Date: comment.Date,
+    }));
   } catch (error) {
     console.error(error);
     redirect("/");
@@ -123,4 +140,4 @@ const Feedbacks = async ({ params }: { params: { slug: string } }) => {
   );
 };
 
-export default Feedbacks;
+export default FeedbackPage;
