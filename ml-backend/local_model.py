@@ -1,84 +1,42 @@
+import json
+from pathlib import Path
+
 import numpy as np
-import pandas as pd
-import os
-import string
-import contractions
-
-from tensorflow.keras.preprocessing.text import Tokenizer
+from tensorflow.keras.models import Model, load_model
 from tensorflow.keras.preprocessing.sequence import pad_sequences
+from tensorflow.keras.preprocessing.text import Tokenizer, tokenizer_from_json
 
-from tensorflow.keras.optimizers import Adam
-from tensorflow.keras.models import load_model
+from text_processing import MAX_SEQUENCE_LENGTH, preprocess_text
 
-import nltk
-from nltk.stem import WordNetLemmatizer
-from nltk.corpus import stopwords
-from nltk.tokenize import word_tokenize
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-nltk_path = os.path.join(BASE_DIR, "nltk_data")
-if os.path.isdir(nltk_path):
-    nltk.data.path.append(nltk_path)
-model_path = os.path.join(BASE_DIR, "sentiment_model.h5")
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "sentiment_model.h5"
+TOKENIZER_PATH = BASE_DIR / "sentiment_tokenizer.json"
 
 
-def model_loader():
-    model = load_model(model_path)
-    optimizer = Adam(learning_rate=0.0001)
-    model.compile(
-        optimizer=optimizer,
-        loss="sparse_categorical_crossentropy",
-        metrics=["accuracy"],
+def model_loader() -> tuple[Model, Tokenizer]:
+    model = load_model(MODEL_PATH, compile=False)
+    tokenizer_data = json.loads(TOKENIZER_PATH.read_text(encoding="utf-8"))
+    tokenizer = tokenizer_from_json(tokenizer_data)
+    return model, tokenizer
+
+
+def model_predict(
+    model: Model, tokenizer: Tokenizer, data: list[str]
+) -> dict[str, int]:
+    cleaned_data = [preprocess_text(feedback) for feedback in data]
+    sequences = tokenizer.texts_to_sequences(cleaned_data)
+    padded = pad_sequences(
+        sequences,
+        maxlen=MAX_SEQUENCE_LENGTH,
+        dtype="int32",
+        padding="post",
+        truncating="post",
+        value=0,
     )
 
-    return model
-
-
-def model_predict(model, data: list):
-    try:
-        def contract(text):
-            if isinstance(text, str):
-                return contractions.fix(text)
-            else:
-                return "Bad String"
-
-        def preprocess_text(text):
-            stop_words = set(stopwords.words("english"))
-            lemmatizer = WordNetLemmatizer()
-            text = text.lower()
-            text = "".join([char for char in text if char not in string.punctuation])
-            words = word_tokenize(text)  
-            words = [
-                lemmatizer.lemmatize(word) for word in words if word not in stop_words
-            ]
-            return " ".join(words)
-
-        def tokenize(text):
-            tokens = Tokenizer()
-            tokens.fit_on_texts(text)
-            return tokens.texts_to_sequences(text), tokens.word_index
-
-        df = pd.DataFrame({"feedback": data})
-        df["feedback"] = df["feedback"].apply(contract)
-        df["feedback"] = df["feedback"].apply(preprocess_text)
-        corpus = df["feedback"].tolist()
-
-        sequences, vocab_size = tokenize(corpus)
-        maxlen = 108
-        X_padded = pad_sequences(
-            sequences,
-            maxlen=maxlen,
-            dtype="int32",
-            padding="post",
-            truncating="post",
-            value=0.0,
-        )
-
-        pred = model.predict(X_padded, batch_size=32)
-        y_pred = np.argmax(pred, axis=1)
-
-        count_1 = np.count_nonzero(y_pred == 1)
-        count_0 = np.count_nonzero(y_pred == 0)
-        return {"pos": count_1, "neg": count_0}
-    except Exception as e:
-        raise RuntimeError("Unable to process sentiment data") from e
+    predictions = model.predict(padded, batch_size=32, verbose=0)
+    classes = np.argmax(predictions, axis=1)
+    return {
+        "pos": int(np.count_nonzero(classes == 1)),
+        "neg": int(np.count_nonzero(classes == 0)),
+    }

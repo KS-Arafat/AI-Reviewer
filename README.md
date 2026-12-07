@@ -86,27 +86,51 @@ pnpm db:push
 
 ### 4. Install and configure the ML backend
 
-Place the trained model at:
+#### Build the sentiment model
+
+The reproducible trainer is `ml-backend/train_model.py`. It expects the Amazon Cell Phones and Accessories review dataset as JSON Lines:
 
 ```text
-ml-backend/sentiment_model.h5
+Cell_Phones_and_Accessories_5.json
 ```
 
-Create `ml-backend/.env`:
-
-```dotenv
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_KEY=your-supabase-key
-CORS_ORIGINS=http://localhost:3000
-```
-
-Install dependencies and start Flask:
+Create a Python environment, install the ML dependencies, and download the NLTK resources used by the training and inference pipeline:
 
 ```bash
 cd ml-backend
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r Requirements.txt
+python -m nltk.downloader -d nltk_data wordnet stopwords punkt_tab
+```
+
+Train from the backend directory, substituting the path to your dataset:
+
+```bash
+python train_model.py /path/to/Cell_Phones_and_Accessories_5.json
+```
+
+Ratings 4–5 map to positive (`1`), ratings 1–2 to negative (`0`), and neutral 3-star reviews are excluded. The trainer uses seeded stratified train/validation/test splits, fits the tokenizer on training data only, preserves negation words, and reports accuracy, precision, recall, and F1. It writes both required inference artifacts to `ml-backend/`:
+
+```text
+ml-backend/sentiment_model.h5
+ml-backend/sentiment_tokenizer.json
+```
+
+The older `sentiment-analysis/sentiment-analysis.ipynb` is exploratory; use the script above to create deployment artifacts.
+
+Create `ml-backend/.env` with the **same PostgreSQL connection string** used by the Next.js app:
+
+```dotenv
+DATABASE_URL=postgresql://user:password@host:5432/database
+CORS_ORIGINS=http://localhost:3000
+```
+
+Install dependencies and start Flask:
+
+```bash
+# Run from ml-backend/ (or cd there in a new terminal)
+source .venv/bin/activate
 python app.py
 ```
 
@@ -172,14 +196,23 @@ Deploy `ml-backend/` as a separate Python or container service. The service must
 
 - `app.py`
 - `local_model.py`
+- `text_processing.py`
+- `train_model.py`
 - `Requirements.txt`
 - `sentiment_model.h5`
+- `sentiment_tokenizer.json`
 
-Set these production variables:
+Install Python dependencies and download NLTK data during the service image/build setup:
+
+```bash
+python -m pip install -r Requirements.txt
+python -m nltk.downloader -d nltk_data wordnet stopwords punkt_tab
+```
+
+Set these production variables. Use the same `DATABASE_URL` configured for the frontend:
 
 ```dotenv
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_KEY=your-supabase-key
+DATABASE_URL=postgresql://user:password@host:5432/database
 CORS_ORIGINS=https://your-domain.com
 ```
 
@@ -193,7 +226,6 @@ Start the production process with your platform's Python/Flask process configura
 
 ## Security Notes
 
-- Never commit `.env`, `.env.local`, or ML backend credentials.
-- Rotate any key that has already been committed to Git.
+- Never commit `.env`, `.env.local`, or database credentials.
 - Limit `ALLOWED_ADMIN_EMAILS` to trusted administrators.
 - Use separate development and production database credentials.

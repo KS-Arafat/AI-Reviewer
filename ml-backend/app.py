@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify
-from supabase import create_client, Client
+import psycopg
 import os
 from dotenv import load_dotenv
 from flask_cors import CORS
@@ -28,13 +28,11 @@ os.environ["FLASK_ENV"] = "production"
 os.environ["FLASK_DEBUG"] = "0"
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_KEY = os.getenv("SUPABASE_KEY")
-if not SUPABASE_URL or not SUPABASE_KEY:
-    raise RuntimeError("SUPABASE_URL and SUPABASE_KEY are required")
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is required")
 
-model = model_loader()
+model, tokenizer = model_loader()
 
 
 @app.route("/analyze", methods=["POST"])
@@ -45,14 +43,23 @@ def get_comments():
         if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
             return jsonify({"error": "A valid PID is required"}), 400
 
-        res = supabase.table("feedbacks").select("Feedback").eq("PID", pid).execute()
-        db_data = res.data
+        with psycopg.connect(DATABASE_URL) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    'SELECT "Feedback" FROM feedbacks WHERE "PID" = %s',
+                    (pid,),
+                )
+                db_data = cursor.fetchall()
         if db_data:
-            ml_data = model_predict(model=model, data=[x["Feedback"] for x in db_data])
+            ml_data = model_predict(
+                model=model,
+                tokenizer=tokenizer,
+                data=[feedback for (feedback,) in db_data],
+            )
             return jsonify(ml_data), 200
         return jsonify({"pos": 0, "neg": 0}), 200
 
-    except Exception as e:
+    except Exception:
         app.logger.exception("Sentiment analysis failed")
         return jsonify({"error": "Sentiment analysis failed"}), 500
 

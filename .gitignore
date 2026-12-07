@@ -29,6 +29,9 @@ yarn-error.log*
 .env*.local
 .env
 **/.env
+ml-backend/nltk_data/
+ml-backend/sentiment_model.h5
+ml-backend/sentiment_tokenizer.json
 
 # vercel
 .vercel
