@@ -4,6 +4,7 @@ import GoogleBtn from "@/components/GoogleBtn";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -17,47 +18,43 @@ const SignInBtn = () => {
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <button
-          className="group/icon flex flex-col items-center justify-center rounded-md border border-teal-300 bg-emerald-500 bg-gradient-to-t p-3 text-xl shadow-lg shadow-green-300 transition-all hover:from-teal-400 hover:to-emerald-300 hover:shadow-xl hover:shadow-teal-400"
+          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#173b32] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#245345] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477b64] focus-visible:ring-offset-2"
           type="button"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="32"
-            height="32"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            className="lucide lucide-circle-user-round stroke-white transition-all group-hover/icon:scale-125 group-hover/icon:stroke-teal-600"
-          >
-            <title>Sign In</title>
-            <path d="M18 20a6 6 0 0 0-12 0" />
-            <circle cx="12" cy="10" r="4" />
-            <circle cx="12" cy="12" r="10" />
-          </svg>
-          <span className="font-mono font-[600] text-white transition-all group-hover/icon:text-teal-600">
-            Sign In
-          </span>
+          Sign in
         </button>
       </DialogTrigger>
-      <DialogContent className="bg-slate-400" aria-describedby="info">
-        <DialogTitle>
-          <span
-            id="info"
-            className="bg-gradient-to-tr from-cyan-300 via-emerald-300 to-amber-300 bg-clip-text text-3xl text-transparent"
-          >
-            Welcome
+      <DialogContent className="max-w-sm rounded-2xl border-[#e4e9e4] bg-white p-7 shadow-2xl">
+        <DialogHeader className="items-center text-center">
+          <span className="mb-2 grid h-12 w-12 place-items-center rounded-2xl bg-[#edf4ee] text-[#397456]">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M15 20a6 6 0 0 0-12 0" />
+              <circle cx="9" cy="10" r="4" />
+              <path d="M19 8v6" />
+              <path d="M22 11h-6" />
+            </svg>
           </span>
-        </DialogTitle>
-        <DialogHeader>
-          <div className="flex min-w-full flex-col items-center justify-center">
-            <span className="bg-gradient-to-br from-blue-200 via-sky-300 to-cyan-200 bg-clip-text text-xl font-semibold text-transparent">
-              Sign in with Google
-            </span>
-          </div>
+          <DialogTitle className="text-2xl tracking-tight text-[#23332a]">
+            Welcome back
+          </DialogTitle>
+          <DialogDescription className="mt-2 text-sm leading-6 text-[#748078]">
+            Sign in to manage your products and feedback.
+          </DialogDescription>
         </DialogHeader>
-        <GoogleBtn />
+        <div className="pt-2">
+          <GoogleBtn />
+        </div>
       </DialogContent>
     </Dialog>
   );

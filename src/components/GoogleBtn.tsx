@@ -1,9 +1,8 @@
 "use client";
 
-import { geistMono } from "@/app/fontProvider";
 import { signIn } from "next-auth/react";
 
-const GoolgeAuth = async () => {
+const googleAuth = async () => {
   try {
     await signIn("google", {
       callbackUrl: "/admin",
@@ -16,19 +15,12 @@ const GoolgeAuth = async () => {
 const GoogleBtn = () => {
   return (
     <button
-      className={`mt-14 flex max-h-12 min-w-[90%] flex-row items-center justify-center space-x-6 rounded-lg bg-gradient-to-tl from-sky-500 via-cyan-500 to-blue-500 py-2 text-2xl font-semibold text-cyan-200 shadow-sm shadow-sky-700 transition-all hover:min-w-[95%] hover:shadow-lg hover:shadow-sky-400 ${geistMono.className} group/g mb-20 border-blue-100 hover:border-b-2 hover:bg-gradient-to-br`}
+      className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-lg border border-[#dadce0] bg-white px-4 py-3 text-sm font-medium text-[#3c4043] shadow-sm transition hover:bg-[#f8faff] hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4] focus-visible:ring-offset-2"
       type="button"
-      onClick={GoolgeAuth}
+      onClick={googleAuth}
     >
-      <span className="flex min-w-full flex-row items-center justify-center px-5 tracking-widest">
-        <span className="opacity-0 transition-all group-hover/g:opacity-100">
-          Continue With
-        </span>
-        <G_svg className="ml-2 w-10 -translate-x-[4.3rem] transition-all group-hover/g:w-7 group-hover/g:translate-x-0" />
-        <span className="opacity-0 transition-all group-hover/g:opacity-100">
-          oogle
-        </span>
-      </span>
+      <G_svg className="h-5 w-5 shrink-0" />
+      <span>Continue with Google</span>
     </button>
   );
 };
@@ -38,14 +30,12 @@ export default GoogleBtn;
 const G_svg = ({ className }: { className?: string }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    x="0px"
-    y="0px"
-    width="100"
-    height="100"
+    width="20"
+    height="20"
     viewBox="0 0 48 48"
     className={className ? className : ""}
+    aria-hidden="true"
   >
-    <title>Google</title>
     <path
       fill="#FFC107"
       d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"

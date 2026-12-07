@@ -10,6 +10,10 @@
 
 AI Reviewer is a full-stack product feedback platform. It provides product listings, customer comments, Google authentication for administrators, and TensorFlow-based sentiment analysis through a Flask API.
 
+## Homepage
+
+![AI Reviewer homepage](public/homepage.png)
+
 ## Stack
 
 - **Frontend:** Next.js 14, React 18, TypeScript, Tailwind CSS
@@ -63,6 +67,14 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 ALLOWED_ADMIN_EMAILS=admin@example.com
 NEXT_PUBLIC_ML_API_URL=http://localhost:5000/analyze
 ```
+
+For configuration-only checks where no database connection is needed, you can use this dummy URL:
+
+```dotenv
+DATABASE_URL=postgresql://test:test@127.0.0.1:5432/ai_reviewer_test
+```
+
+This value is only a placeholder; database operations such as `pnpm db:push` and pages that query PostgreSQL require a real, reachable database.
 
 Generate `NEXTAUTH_SECRET` with:
 

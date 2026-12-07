@@ -3,17 +3,29 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  background: #f7f8f6;
+  color: #17211d;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
 }
 
 @layer base {
   :root {
     --radius: 0.5rem;
+  }
+
+  ::selection {
+    background: #dcece0;
+    color: #173b32;
   }
 }
