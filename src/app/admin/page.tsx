@@ -7,13 +7,11 @@ import ProductUpload from "@/components/ProductUpload";
 import { getServerSession } from "next-auth";
 import authOpts from "@/lib/authOptions";
 import { redirect } from "next/navigation";
-import { signOut } from "next-auth/react";
 import ProfileDropDown from "@/components/ProfileDropDown";
 
 const Admin = async () => {
   const session = await getServerSession(authOpts);
   if (!session?.user?.email) {
-    await signOut();
     redirect("/");
   }
   const email = session.user.email;

@@ -2,17 +2,24 @@ import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import { mistergrape } from "../fontProvider";
 import type { productType } from "@/lib/types";
+import { db } from "@/lib/db";
+import { Product } from "@/drizzle/schema";
 
 const ProductGrid = async () => {
   let products: productType[] = [];
   try {
-    const res = await fetch("http://localhost:3000/api/products", {
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error("Error Fetching Data");
-    products = await res.json();
+    const rows = await db.select().from(Product);
+    products = rows.map((row) => ({
+      id: Number(row.ProductID),
+      name: row.ProductName,
+      feedbacks: 0,
+      date: row.Date ?? "",
+      price: Number(row.Price),
+      description: row.ProductDesc,
+      image: `/products/product_0${row.ProductID ? (row.ProductID % 5) + 1 : 1}.webp`,
+    }));
   } catch (error) {
-    console.log(error);
+    console.error("Unable to load products");
   }
 
   return (

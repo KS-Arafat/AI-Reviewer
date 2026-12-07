@@ -39,51 +39,45 @@ const Analyzer = ({ PID }: { PID: number }) => {
   const [progress, setProgress] = useState(60);
   const [analyzing, startAnalyzing] = useState(false);
   const [sentiment, setSentiment] = useState({ pos: 0, neg: 0 });
+
   useEffect(() => {
+    if (!analyzing) return;
+
+    const controller = new AbortController();
+
     const fetchData = async () => {
-      startAnalyzing(true);
-
       try {
-        const headersList = {
-          Accept: "*/*",
-          "Content-Type": "application/json",
-        };
-
-        const bodyContent = JSON.stringify({
-          PID: PID,
-        });
-
-        const response = await fetch("http://localhost:5000/analyze", {
-          method: "POST",
-          body: bodyContent,
-          headers: headersList,
-        });
+        setProgress(60);
+        const response = await fetch(
+          process.env.NEXT_PUBLIC_ML_API_URL ?? "http://localhost:5000/analyze",
+          {
+            method: "POST",
+            body: JSON.stringify({ PID }),
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json",
+            },
+            signal: controller.signal,
+          },
+        );
+        if (!response.ok) throw new Error("Sentiment analysis failed");
 
         const data: { pos: number; neg: number } = await response.json();
         setSentiment({ pos: data.pos, neg: data.neg });
-        let currentProgress = progress;
-
-        const interval = setInterval(() => {
-          if (currentProgress < 100) {
-            setProgress((prev) => prev + 1);
-            currentProgress += 1;
-          } else {
-            clearInterval(interval);
-          }
-        }, 200);
-        console.log(data);
       } catch (error) {
-        console.error("Error fetching data:", error);
+        if (!controller.signal.aborted) {
+          console.error("Unable to analyze comments");
+          setSentiment({ pos: 0, neg: 0 });
+        }
       } finally {
+        if (!controller.signal.aborted) startAnalyzing(false);
         setProgress(100);
-        startAnalyzing(false);
       }
     };
 
-    if (analyzing) {
-      fetchData();
-    }
-  });
+    void fetchData();
+    return () => controller.abort();
+  }, [analyzing, PID]);
   const chartData = [
     { browser: "Positive", visitors: sentiment.pos, fill: "blue" },
     { browser: "Negative", visitors: sentiment.neg, fill: "red" },

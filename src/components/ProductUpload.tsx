@@ -53,21 +53,6 @@ const ProductUpload = () => {
                 placeholder="Enter product price"
               />
             </div>
-            <div>
-              <label
-                htmlFor="productImage"
-                className="mb-2 block text-lg font-medium text-gray-700"
-              >
-                Product Image
-              </label>
-              <input
-                className="w-full rounded-md border border-gray-300 px-4 py-2 shadow-sm transition-all focus:border-indigo-500 focus:ring-indigo-500 sm:text-lg"
-                id="productImage"
-                name="productImage"
-                type="file"
-                accept="image/*"
-              />
-            </div>
             <button
               type="submit"
               className="flex w-fit flex-row rounded-md bg-indigo-600 px-4 py-2 text-white shadow-sm transition-all hover:bg-indigo-400 hover:shadow-lg hover:shadow-blue-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"

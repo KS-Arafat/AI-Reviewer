@@ -9,7 +9,6 @@ const Summarizer = () => {
   const [summarizing, startSummarizing] = useState<boolean>(false);
 
   useEffect(() => {
-    console.log(progress);
     let timer: NodeJS.Timeout;
     if (progress < 100 && summarizing) {
       timer = setTimeout(() => setProgress(progress + 1), 200);

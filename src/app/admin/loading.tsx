@@ -14,7 +14,7 @@ const Loading = () => {
         <tbody>
           {[1, 2, 3, 4, 5].map((e) => (
             <tr
-              key={Math.random() * e}
+              key={e}
               className="border-b text-center hover:bg-gray-50"
             >
               <td className="px-6 py-3">
