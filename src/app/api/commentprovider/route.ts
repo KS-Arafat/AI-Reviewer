@@ -5,7 +5,10 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const GET = async (req: NextRequest) => {
   try {
-    const itemID = Number.parseInt(`${req.headers.get("itemID")}`);
+    const itemID = Number(req.headers.get("itemID"));
+    if (!Number.isInteger(itemID) || itemID <= 0) {
+      return NextResponse.json({ error: "Invalid item ID" }, { status: 400 });
+    }
     const darray = await db
       .select()
       .from(Feedbacks)
@@ -13,7 +16,7 @@ const GET = async (req: NextRequest) => {
 
     return NextResponse.json(darray);
   } catch (error) {
-    return NextResponse.json({ status: 401, error: error });
+    return NextResponse.json({ error: "Unable to load comments" }, { status: 500 });
   }
 };
 

@@ -1,1 +1,199 @@
 # AI Reviewer
+
+![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3-000000?logo=flask&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-2.18-FF6F00?logo=tensorflow&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)
+![Drizzle ORM](https://img.shields.io/badge/Drizzle-ORM-C5F74F?logo=drizzle&logoColor=black)
+
+AI Reviewer is a full-stack product feedback platform. It provides product listings, customer comments, Google authentication for administrators, and TensorFlow-based sentiment analysis through a Flask API.
+
+## Stack
+
+- **Frontend:** Next.js 14, React 18, TypeScript, Tailwind CSS
+- **Database:** PostgreSQL with Drizzle ORM
+- **Authentication:** NextAuth.js with Google OAuth
+- **ML service:** Flask, TensorFlow, NLTK, pandas, and NumPy
+- **Package managers:** pnpm and pip
+
+## Project Structure
+
+```text
+src/
+├── app/            # Next.js pages and API routes
+├── components/     # Reusable UI components
+├── DAL/            # Server-side product operations
+├── drizzle/        # Database schema
+└── lib/            # Authentication and database configuration
+ml-backend/
+├── app.py          # Flask sentiment API
+├── local_model.py  # TensorFlow model and text preprocessing
+└── Requirements.txt
+```
+
+## Prerequisites
+
+- Node.js 18 or newer
+- pnpm
+- Python 3.11 or 3.12
+- PostgreSQL or a compatible hosted PostgreSQL database
+- A Google OAuth application
+- A trained TensorFlow model named `sentiment_model.h5`
+
+## Local Setup
+
+### 1. Install frontend dependencies
+
+```bash
+pnpm install
+```
+
+### 2. Configure the Next.js environment
+
+Create `.env.local` in the project root:
+
+```dotenv
+DATABASE_URL=postgresql://user:password@host:5432/database
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=replace-with-a-random-secret
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+ALLOWED_ADMIN_EMAILS=admin@example.com
+NEXT_PUBLIC_ML_API_URL=http://localhost:5000/analyze
+```
+
+Generate `NEXTAUTH_SECRET` with:
+
+```bash
+openssl rand -base64 32
+```
+
+Configure Google OAuth with this callback URL:
+
+```text
+http://localhost:3000/api/auth/callback/google
+```
+
+### 3. Initialize the database
+
+Drizzle loads `DATABASE_URL` from `.env.local`.
+
+```bash
+pnpm db:push
+```
+
+### 4. Install and configure the ML backend
+
+Place the trained model at:
+
+```text
+ml-backend/sentiment_model.h5
+```
+
+Create `ml-backend/.env`:
+
+```dotenv
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_KEY=your-supabase-key
+CORS_ORIGINS=http://localhost:3000
+```
+
+Install dependencies and start Flask:
+
+```bash
+cd ml-backend
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r Requirements.txt
+python app.py
+```
+
+The ML API will run at `http://localhost:5000`.
+
+### 5. Start Next.js
+
+In a second terminal:
+
+```bash
+pnpm dev
+```
+
+Open `http://localhost:3000`.
+
+## Available Commands
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Start the Next.js development server |
+| `pnpm build` | Create a production build |
+| `pnpm start` | Start the production build |
+| `pnpm lint` | Run Next.js linting |
+| `pnpm db:push` | Push the Drizzle schema to PostgreSQL |
+| `pnpm db:check` | Check the database configuration |
+| `pnpm db:gen` | Generate a migration |
+| `pnpm db:mig` | Apply migrations |
+| `pnpm db:studio` | Open Drizzle Studio |
+
+## Deployment
+
+### Frontend
+
+Deploy the repository root to Vercel or another Next.js-compatible host.
+
+Configure these production environment variables:
+
+```dotenv
+DATABASE_URL=postgresql://user:password@host:5432/database
+NEXTAUTH_URL=https://your-domain.com
+NEXTAUTH_SECRET=replace-with-a-random-secret
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+ALLOWED_ADMIN_EMAILS=admin@example.com
+NEXT_PUBLIC_ML_API_URL=https://your-flask-api.example.com/analyze
+```
+
+Run `pnpm db:push` once against the production database, then add the Google OAuth callback:
+
+```text
+https://your-domain.com/api/auth/callback/google
+```
+
+Build command:
+
+```bash
+pnpm build
+```
+
+### ML API
+
+Deploy `ml-backend/` as a separate Python or container service. The service must include:
+
+- `app.py`
+- `local_model.py`
+- `Requirements.txt`
+- `sentiment_model.h5`
+
+Set these production variables:
+
+```dotenv
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_KEY=your-supabase-key
+CORS_ORIGINS=https://your-domain.com
+```
+
+For multiple frontend domains, separate origins with commas:
+
+```dotenv
+CORS_ORIGINS=https://app.example.com,https://www.example.com
+```
+
+Start the production process with your platform's Python/Flask process configuration or a WSGI server such as Gunicorn. Keep `/analyze` reachable over HTTPS and restrict network access where possible.
+
+## Security Notes
+
+- Never commit `.env`, `.env.local`, or ML backend credentials.
+- Rotate any key that has already been committed to Git.
+- Limit `ALLOWED_ADMIN_EMAILS` to trusted administrators.
+- Use separate development and production database credentials.

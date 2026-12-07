@@ -8,7 +8,7 @@ const GET = async (req: NextRequest) => {
   const products: productType[] = [];
   let ddata: SelectProduct[] = [];
 
-  const email = req.headers.get("Email");
+  const email = req.headers.get("Email")?.trim();
   if (email)
     ddata = await db.select().from(Product).where(eq(Product.Seller, email));
   else ddata = await db.select().from(Product);
